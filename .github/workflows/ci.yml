@@ -1,14 +1,11 @@
 name: CI
 
-on:
-  # Trigger the workflow on push or pull requests.
-  push:
-  pull_request:
+on: push
 
 
 jobs:
   get_commit_list:
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +30,7 @@ jobs:
 
   build:
     needs: get_commit_list
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -62,7 +59,9 @@ jobs:
             cc: clang
             cxx: clang++
             liburing_extra_flags: -Wshorten-64-to-32
-            extra_flags: -Wmissing-prototypes -Wstrict-prototypes -Wunreachable-code-loop-increment -Wunreachable-code -Wmissing-variable-declarations -Wextra-semi-stmt
+            extra_flags: -Wmissing-prototypes -Wstrict-prototypes 
+              -Wunreachable-code-loop-increment -Wunreachable-code 
+              -Wmissing-variable-declarations -Wextra-semi-stmt
             sanitize: 0
 
           # x86 (32-bit) gcc
@@ -146,7 +145,8 @@ jobs:
             sanitize: 0
 
     env:
-      FLAGS: -g -O3 -Wall -Wextra -Werror -Wno-sign-compare ${{matrix.build_args.extra_flags}}
+      FLAGS: -g -O3 -Wall -Wextra -Werror -Wno-sign-compare 
+        ${{matrix.build_args.extra_flags}}
       SANITIZE: ${{matrix.build_args.sanitize}}
 
       # Flags for building sources in src/ dir only.
@@ -191,7 +191,7 @@ jobs:
 
   codespell:
     needs: get_commit_list
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     strategy:
       matrix:
         commit: ${{ fromJson(needs.get_commit_list.outputs.commit_list) }}
@@ -214,7 +214,7 @@ jobs:
 
   shellcheck:
     needs: get_commit_list
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     strategy:
       matrix:
         commit: ${{ fromJson(needs.get_commit_list.outputs.commit_list) }}
